@@ -1,11 +1,13 @@
-import { useAuth } from "@/hooks/use-auth";
-import type { Artist } from "@/services/subsonic";
-import { getArtists } from "@/services/subsonic";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useAuth } from "@/hooks/use-auth";
+import { getArtists } from "@/services/subsonic";
+import type { Artist } from "@/services/subsonic";
 
 export default function HomeScreen() {
   const { credentials } = useAuth();
+  const router = useRouter();
   const [artists, setArtists] = useState<Artist[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -50,10 +52,13 @@ export default function HomeScreen() {
         data={artists}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={styles.row}>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => router.push(`/artist/${item.id}`)}
+          >
             <Text style={styles.artistName}>{item.name}</Text>
             <Text style={styles.albumCount}>{item.albumCount} albums</Text>
-          </View>
+          </TouchableOpacity>
         )}
       />
     </View>
