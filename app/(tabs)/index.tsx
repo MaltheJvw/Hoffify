@@ -1,9 +1,90 @@
-import { Text, View } from "react-native";
+import { useAuth } from "@/hooks/use-auth";
+import type { Artist } from "@/services/subsonic";
+import { getArtists } from "@/services/subsonic";
+import { useEffect, useState } from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 
 export default function HomeScreen() {
+  const { credentials } = useAuth();
+  const [artists, setArtists] = useState<Artist[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!credentials) return;
+
+    const fetchArtists = async () => {
+      try {
+        const data = await getArtists(credentials);
+        setArtists(data);
+      } catch (e) {
+        console.error("Failed to fetch artists:", e);
+        setError("Could not load artists");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchArtists();
+  }, [credentials]);
+
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.text}>Loading...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.text}>{error}</Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text style={{ color: "#fff" }}>Home Screen</Text>
+    <View style={styles.container}>
+      <FlatList
+        data={artists}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.row}>
+            <Text style={styles.artistName}>{item.name}</Text>
+            <Text style={styles.albumCount}>{item.albumCount} albums</Text>
+          </View>
+        )}
+      />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#000",
+    paddingTop: 60,
+  },
+  text: {
+    color: "#fff",
+    textAlign: "center",
+    marginTop: 20,
+  },
+  row: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#222",
+  },
+  artistName: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  albumCount: {
+    color: "#999",
+    fontSize: 13,
+    marginTop: 2,
+  },
+});
