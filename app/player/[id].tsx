@@ -4,15 +4,13 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "@/hooks/use-auth";
 import { getStreamUrl } from "@/services/subsonic";
-import type { Song } from "@/services/subsonic";
 
 export default function PlayerScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, title, artist } = useLocalSearchParams<{ id: string; title: string; artist: string }>();
   const { credentials } = useAuth();
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [song, setSong] = useState<Song | null>(null);
 
   useEffect(() => {
     if (!credentials) return;
@@ -67,8 +65,8 @@ export default function PlayerScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{song?.title ?? "Unknown Title"}</Text>
-      <Text style={styles.artist}>{song?.artist ?? "Unknown Artist"}</Text>
+      <Text style={styles.title}>{title ?? "Unknown Title"}</Text>
+      <Text style={styles.artist}>{artist ?? "Unknown Artist"}</Text>
 
       <TouchableOpacity style={styles.button} onPress={togglePlayPause}>
         <Text style={styles.buttonText}>{isPlaying ? "Pause" : "Play"}</Text>

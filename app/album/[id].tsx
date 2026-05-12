@@ -1,9 +1,15 @@
+import { useAuth } from "@/hooks/use-auth";
+import type { Song } from "@/services/subsonic";
+import { getSongs } from "@/services/subsonic";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useAuth } from "@/hooks/use-auth";
-import { getSongs } from "@/services/subsonic";
-import type { Song } from "@/services/subsonic";
+import {
+    FlatList,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from "react-native";
 
 export default function AlbumScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -55,7 +61,12 @@ export default function AlbumScreen() {
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.row}
-            onPress={() => router.push(`/player/${item.id}`)}
+            onPress={() =>
+              router.push({
+                pathname: "/player/[id]",
+                params: { id: item.id, title: item.title, artist: item.artist },
+              })
+            }
           >
             <Text style={styles.songTitle}>{item.title}</Text>
             <Text style={styles.songInfo}>
