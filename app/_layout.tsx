@@ -32,12 +32,12 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-        <Stack.Screen name="artist/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="album/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="player/[id]" options={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#000" }, animation: "none" }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="login" />
+        <Stack.Screen name="artist/[id]" />
+        <Stack.Screen name="album/[id]" />
+        <Stack.Screen name="player/index" />
       </Stack>
       <StatusBar style="auto" />
     </ThemeProvider>

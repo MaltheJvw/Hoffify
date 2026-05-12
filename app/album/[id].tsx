@@ -1,20 +1,22 @@
 import { useAuth } from "@/hooks/use-auth";
 import type { Song } from "@/services/subsonic";
 import { getSongs } from "@/services/subsonic";
+import { usePlayerStore } from "@/store/player-store";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-    FlatList,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 export default function AlbumScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { credentials } = useAuth();
   const router = useRouter();
+  const { setQueue } = usePlayerStore();
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -58,15 +60,13 @@ export default function AlbumScreen() {
       <FlatList
         data={songs}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <TouchableOpacity
             style={styles.row}
-            onPress={() =>
-              router.push({
-                pathname: "/player/[id]",
-                params: { id: item.id, title: item.title, artist: item.artist },
-              })
-            }
+            onPress={() => {
+              setQueue(songs, index, credentials!);
+              router.push("/player");
+            }}
           >
             <Text style={styles.songTitle}>{item.title}</Text>
             <Text style={styles.songInfo}>
