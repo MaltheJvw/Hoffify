@@ -86,6 +86,11 @@ export const usePlayerStore = create<PlayerState & PlayerActions>(
     loadAndPlay: async (streamUrl: string) => {
       const { sound: currentSound } = get();
       if (currentSound) {
+        try {
+          await currentSound.stopAsync();
+        } catch (e) {
+          // sound may already be unloaded
+        }
         await currentSound.unloadAsync();
       }
 

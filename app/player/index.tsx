@@ -1,10 +1,30 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Accelerometer } from "expo-sensors";
+import { useEffect } from "react";
+import { StyleSheet, TouchableOpacity, View, Text } from "react-native";
 import { usePlayerStore } from "@/store/player-store";
 
 export default function PlayerScreen() {
   const { queue, currentIndex, isPlaying, togglePlayPause, next, previous } = usePlayerStore();
 
   const currentSong = queue[currentIndex];
+
+  useEffect(() => {
+    Accelerometer.setUpdateInterval(300);
+    let lastShake = 0;
+
+    const subscription = Accelerometer.addListener(({ x, y, z }) => {
+      const acceleration = Math.sqrt(x * x + y * y + z * z);
+      const now = Date.now();
+
+      if (acceleration > 1.8 && now - lastShake > 1000) {
+        lastShake = now;
+        next();
+      }
+    });
+
+    return () => subscription.remove();
+  }, []);
 
   if (!currentSong) {
     return (
@@ -21,15 +41,15 @@ export default function PlayerScreen() {
 
       <View style={styles.controls}>
         <TouchableOpacity style={styles.button} onPress={previous}>
-          <Text style={styles.buttonText}>Previous</Text>
+          <Ionicons name="play-skip-back" size={32} color="#fff" />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.button} onPress={togglePlayPause}>
-          <Text style={styles.buttonText}>{isPlaying ? "Pause" : "Play"}</Text>
+        <TouchableOpacity style={[styles.playButton, !isPlaying && { paddingLeft: 4 }]} onPress={togglePlayPause}>
+          <Ionicons name={isPlaying ? "pause" : "play"} size={40} color="#fff" />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.button} onPress={next}>
-          <Text style={styles.buttonText}>Next</Text>
+          <Ionicons name="play-skip-forward" size={32} color="#fff" />
         </TouchableOpacity>
       </View>
     </View>
@@ -63,17 +83,18 @@ const styles = StyleSheet.create({
   },
   controls: {
     flexDirection: "row",
-    gap: 16,
+    alignItems: "center",
+    gap: 32,
   },
   button: {
-    backgroundColor: "#1DB954",
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 32,
+    padding: 12,
   },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
+  playButton: {
+    backgroundColor: "#C4622D",
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

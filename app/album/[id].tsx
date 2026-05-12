@@ -1,16 +1,10 @@
-import { useAuth } from "@/hooks/use-auth";
-import type { Song } from "@/services/subsonic";
-import { getSongs } from "@/services/subsonic";
-import { usePlayerStore } from "@/store/player-store";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useAuth } from "@/hooks/use-auth";
+import { getSongs } from "@/services/subsonic";
+import type { Song } from "@/services/subsonic";
+import { usePlayerStore } from "@/store/player-store";
 
 export default function AlbumScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
