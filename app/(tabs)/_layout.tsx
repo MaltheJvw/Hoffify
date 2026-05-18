@@ -27,7 +27,10 @@ export default function TabLayout() {
             <Ionicons name="musical-notes" size={28} color={color} />
           ),
           tabBarButton: (props) => (
-            <TouchableOpacity {...props} onPress={() => router.push("/player")} />
+            <TouchableOpacity
+              {...props}
+              onPress={() => router.push("/player")}
+            />
           ),
         }}
       />
